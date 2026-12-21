@@ -21,9 +21,9 @@ public sealed class AppUpdateServiceTests
     }
 
     [Theory]
-    [InlineData("https://github.com/joycecurcirt539-dot/Mirrly/releases/tag/v5.3.0", true)]
+    [InlineData("https://github.com/MirrlyDev/Mirrly/releases/tag/v5.3.0", true)]
     [InlineData("https://gist.github.com/example", true)]
-    [InlineData("http://github.com/joycecurcirt539-dot/Mirrly/releases", false)]
+    [InlineData("http://github.com/MirrlyDev/Mirrly/releases", false)]
     [InlineData("https://evil.example.com/Mirrly", false)]
     [InlineData("file:///C:/Windows/System32/cmd.exe", false)]
     [InlineData("", false)]

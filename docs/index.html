@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mirrly v5.2.1 — экран Android на Windows</title>
+  <title>Mirrly v5.2.2 — экран Android на Windows</title>
   <link rel="icon" type="image/png" href="favicon.png">
   <meta name="description" content="WinUI 3 клиент для вывода экрана и управления Android по USB и Wi-Fi поверх Mirrly.Native и scrcpy 5.1 (Setup + Portable x64).">
   <style>
@@ -336,14 +336,14 @@
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="https://github.com/joycecurcirt539-dot/Mirrly">
+      <a class="brand" href="https://github.com/MirrlyDev/Mirrly">
         <img src="favicon.png" alt="" width="24" height="24" style="border-radius:6px;display:block;">
         <span>Mirrly</span>
         <span class="brand-badge">WinUI 3 и scrcpy 5.1</span>
       </a>
       <nav class="topbar-links" aria-label="Навигация">
-        <a href="https://github.com/joycecurcirt539-dot/Mirrly/releases">Релизы</a>
-        <a href="https://github.com/joycecurcirt539-dot/Mirrly">Исходный код</a>
+        <a href="https://github.com/MirrlyDev/Mirrly/releases">Релизы</a>
+        <a href="https://github.com/MirrlyDev/Mirrly">Исходный код</a>
         <a href="https://github.com/Genymobile/scrcpy">Upstream scrcpy</a>
       </nav>
     </div>
@@ -352,14 +352,14 @@
   <main class="wrap">
     <section class="hero">
       <div>
-        <span class="meta-strip">Windows 10/11 x64 — Setup &amp; Portable v5.2.1</span>
+        <span class="meta-strip">Windows 10/11 x64 — Setup &amp; Portable v5.2.2</span>
         <h1>Экран и управление Android на Windows</h1>
         <p class="lead">
           Нативное приложение на WinUI 3 и C-движке <code>Mirrly.Native.dll</code>: D3D11 SwapChain, WASAPI-аудио, USB и беспроводное Wi-Fi QR сопряжение поверх <code>scrcpy 5.1</code> и <code>SDL3</code>.
         </p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/joycecurcirt539-dot/Mirrly/releases/latest">Скачать релиз v5.2.1</a>
-          <a class="btn" href="https://github.com/joycecurcirt539-dot/Mirrly/tree/main/_dev">Исходники проекта</a>
+          <a class="btn btn-primary" href="https://github.com/MirrlyDev/Mirrly/releases/latest">Скачать релиз v5.2.2</a>
+          <a class="btn" href="https://github.com/MirrlyDev/Mirrly/tree/main/_dev">Исходники проекта</a>
         </div>
         <div class="specs-bar">
           <div class="spec-cell">
@@ -454,18 +454,61 @@
         <article class="card">
           <h3>Приложения</h3>
           <ul>
-            <li><a href="https://github.com/joycecurcirt539-dot/Mirrly-TG-Proxy">Mirrly TG Proxy</a> — локальный MTProto/SOCKS5-шлюз и WARP MASQUE для Android.</li>
-            <li><a href="https://github.com/joycecurcirt539-dot/MirrlyGram">MirrlyGram</a> — клиент Telegram для Android со встроенным ядром <code>mirrlyengine</code>.</li>
-            <li><a href="https://github.com/joycecurcirt539-dot/zapret-mirrly-gui">Zapret Mirrly GUI</a> — WinUI 3 оболочка для <code>zapret2</code> и прокси-движка <code>Mirrlyengine V6</code>.</li>
+            <li><a href="https://github.com/MirrlyDev/Mirrly-TG-Proxy">Mirrly TG Proxy</a> — локальный MTProto/SOCKS5-шлюз и WARP MASQUE для Android.</li>
+            <li><a href="https://github.com/MirrlyDev/MirrlyGram">MirrlyGram</a> — клиент Telegram для Android со встроенным ядром <code>mirrlyengine</code>.</li>
+            <li><a href="https://github.com/MirrlyDev/zapret-mirrly-gui">Zapret Mirrly GUI</a> — WinUI 3 оболочка для <code>zapret2</code> и прокси-движка <code>Mirrlyengine V6</code>.</li>
           </ul>
         </article>
         <article class="card">
           <h3>Ядро, тесты и портал</h3>
           <ul>
-            <li><a href="https://github.com/joycecurcirt539-dot/mirrlyengine">mirrlyengine</a> — кроссплатформенное прокси-ядро на Rust для пяти ОС.</li>
-            <li><a href="https://github.com/joycecurcirt539-dot/MirrlyBench">MirrlyBench</a> — изолированный бенчмарк прокси-движков и батареи.</li>
-            <li><a href="https://joycecurcirt539-dot.github.io/Mirrly-TG-Proxy-Web/">Портал MirrlyDev</a> — релизы, скриншоты и проверка SHA-256.</li>
+            <li><a href="https://github.com/MirrlyDev/mirrlyengine">mirrlyengine</a> — кроссплатформенное прокси-ядро на Rust для пяти ОС.</li>
+            <li><a href="https://github.com/MirrlyDev/MirrlyBench">MirrlyBench</a> — изолированный бенчмарк прокси-движков и батареи.</li>
+            <li><a href="https://mirrlydev.github.io/Mirrly-TG-Proxy-Web/">Портал MirrlyDev</a> — релизы, скриншоты и проверка SHA-256.</li>
           </ul>
+        </article>
+      </div>
+    </section>
+    <section class="section" id="support">
+      <div class="section-head">
+        <h2>Поддержка разработки</h2>
+        <span>СБП, карты и криптовалюта</span>
+      </div>
+      <div class="two-col">
+        <article class="card">
+          <h3>Карты и СБП</h3>
+          <ul>
+            <li><a href="https://pay.cloudtips.ru/p/e8c24aee" target="_blank" rel="noopener">CloudTips</a> — карты РФ, СБП, Mir Pay.</li>
+            <li><a href="https://tips.yandex.ru/guest/payment/3754149" target="_blank" rel="noopener">Яндекс Чаевые</a> — СБП и Яндекс Пэй.</li>
+            <li><a href="https://dalink.to/cartneyzix" target="_blank" rel="noopener">DaLink</a> — банковские карты и кошельки.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Криптовалюта (USDT)</h3>
+          <div style="display:grid;gap:8px;margin-top:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;">
+                <strong style="font-size:13px;">TON</strong>
+                <div style="font-family:monospace;font-size:11.5px;word-break:break-all;opacity:.85;">UQB7l819Ov3h35PGVn2O35xiDZhMSenXbTVyDFYmA22OOOiN</div>
+              </div>
+              <button type="button" data-copy-addr="UQB7l819Ov3h35PGVn2O35xiDZhMSenXbTVyDFYmA22OOOiN" style="flex-shrink:0;padding:5px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer;">Копировать</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;">
+                <strong style="font-size:13px;">TRON (TRC20)</strong>
+                <div style="font-family:monospace;font-size:11.5px;word-break:break-all;opacity:.85;">TJM5rwzE3YDn6txr9mA85BkVpoaQ1gNHdX</div>
+              </div>
+              <button type="button" data-copy-addr="TJM5rwzE3YDn6txr9mA85BkVpoaQ1gNHdX" style="flex-shrink:0;padding:5px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer;">Копировать</button>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <div style="min-width:0;">
+                <strong style="font-size:13px;">Ethereum (ERC20)</strong>
+                <div style="font-family:monospace;font-size:11.5px;word-break:break-all;opacity:.85;">0x8b84c9364e9098EB001815ad6ccDcf0Ac336c2D6</div>
+              </div>
+              <button type="button" data-copy-addr="0x8b84c9364e9098EB001815ad6ccDcf0Ac336c2D6" style="flex-shrink:0;padding:5px 10px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-size:12px;cursor:pointer;">Копировать</button>
+            </div>
+            <div style="font-size:11.5px;opacity:.7;">Отправляйте только USDT в выбранной сети.</div>
+          </div>
         </article>
       </div>
     </section>
@@ -473,7 +516,20 @@
 
   <footer class="wrap footer">
     <span>Mirrly (GPLv3) на основе Genymobile/scrcpy 5.1</span>
-    <span>Поддержка: <a href="https://pay.cloudtips.ru/p/e8c24aee">CloudTips</a> · <a href="https://tips.yandex.ru/guest/payment/3754149">Яндекс Чаевые</a> · <a href="https://dalink.to/cartneyzix">DaLink</a></span>
+    <span>Поддержка: <a href="https://pay.cloudtips.ru/p/e8c24aee">CloudTips</a> · <a href="https://tips.yandex.ru/guest/payment/3754149">Яндекс Чаевые</a> · <a href="https://dalink.to/cartneyzix">DaLink</a> · <a href="#support">USDT</a></span>
   </footer>
+  <script>
+    document.querySelectorAll('[data-copy-addr]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const addr = btn.getAttribute('data-copy-addr') || '';
+        try { await navigator.clipboard.writeText(addr); } catch {
+          const t = document.createElement('textarea'); t.value = addr; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+        }
+        const prev = btn.textContent;
+        btn.textContent = 'Скопировано';
+        setTimeout(() => { btn.textContent = prev; }, 1600);
+      });
+    });
+  </script>
 </body>
 </html>

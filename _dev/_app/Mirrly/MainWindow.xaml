@@ -240,7 +240,7 @@
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem
                     x:Name="UpdateStatusItem"
-                    Content="Версия v5.2.1"
+                    Content="Версия v5.2.2"
                     Tag="update_status"
                     SelectsOnInvoked="False"
                     AutomationProperties.Name="Статус обновлений">
@@ -271,7 +271,7 @@
                                 </StackPanel>
                                 <TextBlock
                                     x:Name="UpdateTooltipDesc"
-                                    Text="Установлена версия Mirrly v5.2.1."
+                                    Text="Установлена версия Mirrly v5.2.2."
                                     FontSize="11"
                                     Foreground="{StaticResource MirrlyTextSecondaryBrush}"
                                     TextWrapping="Wrap"
@@ -377,13 +377,13 @@
                         <StackPanel Grid.Column="0" Spacing="2">
                             <TextBlock
                                 x:Name="UpdateModalTitleText"
-                                Text="Что нового в v5.2.1"
+                                Text="Что нового в v5.2.2"
                                 FontSize="17"
                                 FontWeight="SemiBold"
                                 Foreground="{StaticResource MirrlyTextPrimaryBrush}" />
                             <TextBlock
                                 x:Name="UpdateTagNameText"
-                                Text="Версия 5.2.1"
+                                Text="Версия 5.2.2"
                                 FontSize="12"
                                 Foreground="{StaticResource MirrlyTextSecondaryBrush}" />
                         </StackPanel>

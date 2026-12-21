@@ -15,7 +15,7 @@ internal static class InstallEngine
 {
     public const string AppDisplayName = "Mirrly";
     public const string AppPublisher = "MirrlyDev";
-    public const string AppVersion = "5.2.1";
+    public const string AppVersion = "5.2.2";
     public const string AppExeName = "Mirrly.exe";
     public const string UninstallExeName = "Uninstall.exe";
     public const string UninstallRegSubKey = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Mirrly";
@@ -407,7 +407,7 @@ internal static class InstallEngine
             key.SetValue("EstimatedSize", (int)Math.Max(1, bytes / 1024), RegistryValueKind.DWord);
             key.SetValue("NoModify", 1, RegistryValueKind.DWord);
             key.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-            key.SetValue("URLInfoAbout", "https://github.com/joycecurcirt539-dot/Mirrly", RegistryValueKind.String);
+            key.SetValue("URLInfoAbout", "https://github.com/MirrlyDev/Mirrly", RegistryValueKind.String);
         }
         catch { }
     }

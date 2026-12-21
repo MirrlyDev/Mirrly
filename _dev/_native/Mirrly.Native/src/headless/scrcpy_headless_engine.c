@@ -12,6 +12,10 @@
 #include <string.h>
 
 #ifdef _WIN32
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
 #include <stdlib.h>
 #endif
 
@@ -114,6 +118,96 @@ emit_event(struct mirrly_headless_engine* engine, const char* event_name) {
                                            event_name);
     }
 }
+
+#ifdef _WIN32
+static SRWLOCK g_sdl_log_lock = SRWLOCK_INIT;
+static struct mirrly_headless_engine* g_sdl_log_engine = NULL;
+static SDL_LogOutputFunction g_prev_sdl_log_fn = NULL;
+static void* g_prev_sdl_log_userdata = NULL;
+static bool g_sdl_log_hooked = false;
+
+static mirrly_log_level
+map_sdl_log_priority(SDL_LogPriority priority) {
+    switch (priority) {
+        case SDL_LOG_PRIORITY_TRACE:
+        case SDL_LOG_PRIORITY_VERBOSE:
+            return MIRRLY_LOG_TRACE;
+        case SDL_LOG_PRIORITY_DEBUG:
+            return MIRRLY_LOG_DEBUG;
+        case SDL_LOG_PRIORITY_INFO:
+            return MIRRLY_LOG_INFO;
+        case SDL_LOG_PRIORITY_WARN:
+            return MIRRLY_LOG_WARN;
+        case SDL_LOG_PRIORITY_ERROR:
+        case SDL_LOG_PRIORITY_CRITICAL:
+        default:
+            return MIRRLY_LOG_ERROR;
+    }
+}
+
+static void SDLCALL
+mirrly_sdl_log_output(void* userdata,
+                      int category,
+                      SDL_LogPriority priority,
+                      const char* message) {
+    (void) userdata;
+    SDL_LogOutputFunction prev_fn = NULL;
+    void* prev_ud = NULL;
+
+    AcquireSRWLockShared(&g_sdl_log_lock);
+    prev_fn = g_prev_sdl_log_fn;
+    prev_ud = g_prev_sdl_log_userdata;
+    if (g_sdl_log_engine && g_sdl_log_engine->callbacks.on_log
+            && priority >= SDL_LOG_PRIORITY_WARN && message && *message) {
+        g_sdl_log_engine->callbacks.on_log(
+            g_sdl_log_engine->callbacks.context,
+            map_sdl_log_priority(priority),
+            message);
+    }
+    ReleaseSRWLockShared(&g_sdl_log_lock);
+
+    if (prev_fn) {
+        prev_fn(prev_ud, category, priority, message);
+    }
+}
+
+static void
+attach_sdl_log_bridge(struct mirrly_headless_engine* engine) {
+    AcquireSRWLockExclusive(&g_sdl_log_lock);
+    if (!g_sdl_log_hooked) {
+        SDL_GetLogOutputFunction(&g_prev_sdl_log_fn, &g_prev_sdl_log_userdata);
+        SDL_SetLogOutputFunction(mirrly_sdl_log_output, NULL);
+        g_sdl_log_hooked = true;
+    }
+    g_sdl_log_engine = engine;
+    ReleaseSRWLockExclusive(&g_sdl_log_lock);
+}
+
+static void
+detach_sdl_log_bridge(struct mirrly_headless_engine* engine) {
+    AcquireSRWLockExclusive(&g_sdl_log_lock);
+    if (g_sdl_log_engine == engine) {
+        g_sdl_log_engine = NULL;
+        if (g_sdl_log_hooked) {
+            SDL_SetLogOutputFunction(g_prev_sdl_log_fn, g_prev_sdl_log_userdata);
+            g_prev_sdl_log_fn = NULL;
+            g_prev_sdl_log_userdata = NULL;
+            g_sdl_log_hooked = false;
+        }
+    }
+    ReleaseSRWLockExclusive(&g_sdl_log_lock);
+}
+#else
+static void
+attach_sdl_log_bridge(struct mirrly_headless_engine* engine) {
+    (void) engine;
+}
+
+static void
+detach_sdl_log_bridge(struct mirrly_headless_engine* engine) {
+    (void) engine;
+}
+#endif
 
 static void
 emit_unexpected_fault(struct mirrly_headless_engine* engine,
@@ -518,6 +612,7 @@ build_server_params(const mirrly_session_options* options) {
         ? options->audio_encoder
         : NULL;
     params.port_range = parse_port_range(options->port_range);
+    params.min_size_alignment = 1;
     params.video_bit_rate = options->video_bit_rate;
     params.audio_bit_rate = options->audio_bit_rate;
     params.max_fps = has_value(options->max_fps) ? options->max_fps : NULL;
@@ -574,7 +669,16 @@ server_on_disconnected(struct sc_server* server, void* userdata) {
     (void) server;
 
     struct mirrly_headless_engine* engine = userdata;
-    if (engine->stopped) {
+    sc_mutex_lock(&engine->mutex);
+    bool stopped = engine->stopped;
+    if (!stopped && !engine->server_connected
+            && !engine->server_connection_failed) {
+        engine->server_connection_failed = true;
+        sc_cond_signal(&engine->server_cond);
+    }
+    sc_mutex_unlock(&engine->mutex);
+
+    if (stopped) {
         emit_event(engine, "server-disconnected");
         return;
     }
@@ -1130,6 +1234,8 @@ mirrly_headless_engine_start(struct mirrly_headless_engine* engine) {
         return MIRRLY_RESULT_INTERNAL_ERROR;
     }
 
+    attach_sdl_log_bridge(engine);
+
     if (!net_init()) {
         emit_log(engine, MIRRLY_LOG_ERROR, "Could not initialize networking.");
         return MIRRLY_RESULT_INTERNAL_ERROR;
@@ -1321,6 +1427,7 @@ mirrly_headless_engine_stop(struct mirrly_headless_engine* engine) {
     }
 
     emit_event(engine, "engine-stopped");
+    detach_sdl_log_bridge(engine);
     return MIRRLY_RESULT_OK;
 }
 
@@ -1331,6 +1438,7 @@ mirrly_headless_engine_destroy(struct mirrly_headless_engine* engine) {
     }
 
     mirrly_headless_engine_stop(engine);
+    detach_sdl_log_bridge(engine);
 
     if (engine->sync_initialized) {
         sc_cond_destroy(&engine->server_cond);

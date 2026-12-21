@@ -12,6 +12,9 @@ public enum MirrlyQrStyleKind
     CloudTips,
     YandexTips,
     DaLink,
+    CryptoTon,
+    CryptoTron,
+    CryptoEth,
 }
 
 public readonly record struct MirrlyQrRgbaImage(int Width, int Height, byte[] RgbaPixels)
@@ -50,6 +53,9 @@ public static class MirrlyQrCodeRenderer
             MirrlyQrStyleKind.CloudTips => ((byte)166, (byte)130, (byte)70, (byte)214, (byte)176, (byte)108),
             MirrlyQrStyleKind.YandexTips => ((byte)217, (byte)119, (byte)6, (byte)251, (byte)191, (byte)36),
             MirrlyQrStyleKind.DaLink => ((byte)37, (byte)108, (byte)225, (byte)77, (byte)163, (byte)255),
+            MirrlyQrStyleKind.CryptoTon => ((byte)0, (byte)136, (byte)204, (byte)56, (byte)189, (byte)248),
+            MirrlyQrStyleKind.CryptoTron => ((byte)200, (byte)30, (byte)50, (byte)248, (byte)113, (byte)113),
+            MirrlyQrStyleKind.CryptoEth => ((byte)79, (byte)98, (byte)210, (byte)129, (byte)140, (byte)248),
             _ => ((byte)37, (byte)108, (byte)225, (byte)77, (byte)163, (byte)255),
         };
 

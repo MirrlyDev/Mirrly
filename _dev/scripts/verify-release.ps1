@@ -4,7 +4,7 @@ param(
     [string] $ChecksumsPath = "",
     [string] $SignaturePath = "",
     [string] $ExecutablePath = "",
-    [string] $Repo = "joycecurcirt539-dot/Mirrly",
+    [string] $Repo = "MirrlyDev/Mirrly",
     [switch] $RequireSignature,
     [switch] $SkipAttestation
 )

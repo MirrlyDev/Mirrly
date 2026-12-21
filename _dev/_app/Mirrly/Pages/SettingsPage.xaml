@@ -929,7 +929,7 @@
                                     <TextBlock Text="Mirrly" Style="{StaticResource MirrlyTextMediumStyle}" FontWeight="SemiBold" />
                                     <TextBlock
                                         x:Name="AppUpdateStatusText"
-                                        Text="Установлена: v5.2.1"
+                                        Text="Установлена: v5.2.2"
                                         Style="{StaticResource MirrlyTextSmallStyle}" />
                                 </StackPanel>
 

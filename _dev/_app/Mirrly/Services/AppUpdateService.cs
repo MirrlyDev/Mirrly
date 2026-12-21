@@ -39,9 +39,9 @@ public sealed class AppUpdateResult
 
 public static class AppUpdateService
 {
-    public const string CurrentAppVersion = "5.2.1";
-    public const string ReleasesPageUrl = "https://github.com/joycecurcirt539-dot/Mirrly/releases";
-    private const string ReleasesApiUrl = "https://api.github.com/repos/joycecurcirt539-dot/Mirrly/releases";
+    public const string CurrentAppVersion = "5.2.2";
+    public const string ReleasesPageUrl = "https://github.com/MirrlyDev/Mirrly/releases";
+    private const string ReleasesApiUrl = "https://api.github.com/repos/MirrlyDev/Mirrly/releases";
 
     private static readonly HttpClient SharedHttpClient = CreateHttpClient();
 
@@ -246,14 +246,16 @@ public static class AppUpdateService
 
     public static string GetEmbeddedCurrentVersionChangelog() =>
         """
-        ### Mirrly v5.2.1
+        ### Mirrly v5.2.2
 
-        Изменения по сравнению с v5.2.0:
-        * **Встроенный центр обновлений**:
-          - Добавлена проверка релизов на GitHub (`AppUpdateService`, `MirrlyUpdateConfig`) с сохранением `updates.auto_check` и 7-дневного пропуска версии (`updates.skipped_version`, `updates.skipped_version_utc`) в `mirrly-settings.ini`.
-          - В боковую панель, системный трей (`TrayPopupWindow`) и вкладку `Настройки -> Обновления` добавлены статус версии, кнопка ручной проверки, переключатель автопроверки и модальный оверлей со списком изменений (`Markdown` + блоки кода ` ``` `) с закрытием по `Escape` или клику по фону.
-        * **Окно и иконка трея**:
-          - Кнопка сворачивания в трей в заголовке и виджете трея переведена с иконки загрузки (`&#xE896;`) на `DockBottom` (`&#xE90E;`).
-          - Усилено DPI-зависимое ограничение минимального размера главного окна (`1080×640` DIP) и отдельного окна предпросмотра (`280×320` DIP) через `OverlappedPresenter`, `WM_GETMINMAXINFO`, `WM_DPICHANGED` и `AppWindow.Changed`.
+        Изменения по сравнению с v5.2.1:
+        * **Нативный движок и запуск процессов**:
+          - В `scrcpy_headless_engine.c` добавлен потокобезопасный мост логов SDL3 (`SRWLOCK`), установлено `min_size_alignment = 1` и исправлена гонка при раннем отключении сервера.
+          - В `scrcpy/app/src/sys/win/process.c` добавлены `CREATE_NO_WINDOW` и `SW_HIDE`, чтобы дочерние процессы на Windows не открывали всплывающих консольных окон.
+        * **Окно предпросмотра (`DetachedNativePreviewWindow`)**:
+          - Реализовано адаптивное размещение кнопок действий между верхней панелью и нижней док-панелью при узкой ширине окна, компактный режим бейджа задержки и точный расчёт правого отступа `RightInset` заголовка.
+        * **Поддержка, экосистема и миграция на `MirrlyDev`**:
+          - Обновлены адреса обновлений, установщика (`URLInfoAbout`) и документации на организацию `MirrlyDev/Mirrly`.
+          - В `SupportPage` добавлены иконки приложений экосистемы (`Assets/apps/*.png`) и вкладка USDT (TON / TRC20 / ERC20) со стилизованными QR-кодами и копированием адреса.
         """;
 }

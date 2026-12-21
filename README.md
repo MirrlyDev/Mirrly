@@ -14,15 +14,15 @@
 [![scrcpy 5.1](https://img.shields.io/badge/Engine-scrcpy_5.1_%2B_SDL3-1E293B?logo=android&logoColor=3DDC84)](https://github.com/Genymobile/scrcpy)
 [![Render](https://img.shields.io/badge/Render-D3D11_%2B_WASAPI-1E293B)](#3-архитектура-и-нативный-движок)
 <br/>
-[![Release](https://img.shields.io/badge/Релиз-v5.2.1-1E293B?logo=github&logoColor=4DA3FF)](https://github.com/joycecurcirt539-dot/Mirrly/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/joycecurcirt539-dot/Mirrly/total?color=1E293B&logo=github&logoColor=0088CC)](https://github.com/joycecurcirt539-dot/Mirrly/releases)
-[![Stars](https://img.shields.io/github/stars/joycecurcirt539-dot/Mirrly?color=1E293B&logo=github&logoColor=F5A623)](https://github.com/joycecurcirt539-dot/Mirrly/stargazers)
-[![Closed Issues](https://img.shields.io/github/issues-closed/joycecurcirt539-dot/Mirrly?color=1E293B&logo=github&logoColor=28A745)](https://github.com/joycecurcirt539-dot/Mirrly/issues?q=is%3Aissue+is%3Aclosed)
-[![Issues](https://img.shields.io/github/issues/joycecurcirt539-dot/Mirrly?color=1E293B&logo=github&logoColor=E53935)](https://github.com/joycecurcirt539-dot/Mirrly/issues)
+[![Release](https://img.shields.io/badge/Релиз-v5.2.2-1E293B?logo=github&logoColor=4DA3FF)](https://github.com/MirrlyDev/Mirrly/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/MirrlyDev/Mirrly/total?color=1E293B&logo=github&logoColor=0088CC)](https://github.com/MirrlyDev/Mirrly/releases)
+[![Stars](https://img.shields.io/github/stars/MirrlyDev/Mirrly?color=1E293B&logo=github&logoColor=F5A623)](https://github.com/MirrlyDev/Mirrly/stargazers)
+[![Closed Issues](https://img.shields.io/github/issues-closed/MirrlyDev/Mirrly?color=1E293B&logo=github&logoColor=28A745)](https://github.com/MirrlyDev/Mirrly/issues?q=is%3Aissue+is%3Aclosed)
+[![Issues](https://img.shields.io/github/issues/MirrlyDev/Mirrly?color=1E293B&logo=github&logoColor=E53935)](https://github.com/MirrlyDev/Mirrly/issues)
 <br/>
 [![Telegram](https://img.shields.io/badge/Telegram-@WhyOKyHb-1E293B?logo=telegram&logoColor=26A5E4)](https://t.me/WhyOKyHb)
-[![Delivery](https://img.shields.io/badge/Формат-Setup_%2B_Portable_x64-1E293B?logo=windows&logoColor=4DA3FF)](https://github.com/joycecurcirt539-dot/Mirrly/releases/latest)
-[![Pages](https://img.shields.io/badge/Витрина-GitHub_Pages-1E293B)](https://joycecurcirt539-dot.github.io/Mirrly/)
+[![Delivery](https://img.shields.io/badge/Формат-Setup_%2B_Portable_x64-1E293B?logo=windows&logoColor=4DA3FF)](https://github.com/MirrlyDev/Mirrly/releases/latest)
+[![Pages](https://img.shields.io/badge/Витрина-GitHub_Pages-1E293B)](https://mirrlydev.github.io/Mirrly/)
 [![Changelog](https://img.shields.io/badge/CHANGELOG-1E293B)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/GPLv3-1E293B)](LICENSE)
 
@@ -151,7 +151,7 @@ Mirrly распространяется бесплатно и с открыты�
 
 <div align="center">
 
-<img src="docs/assets/release_v5_1_collage.png" alt="Обзор интерфейса Mirrly v5.2.1" width="960" />
+<img src="docs/assets/release_v5_1_collage.png" alt="Обзор интерфейса Mirrly v5.2.2" width="960" />
 
 <br/><br/>
 
@@ -169,7 +169,7 @@ Mirrly распространяется бесплатно и с открыты�
 
 ## 6. Установка и быстрый старт
 
-На странице [Releases](https://github.com/joycecurcirt539-dot/Mirrly/releases/latest) доступны две готовые сборки:
+На странице [Releases](https://github.com/MirrlyDev/Mirrly/releases/latest) доступны две готовые сборки:
 
 1. **`Mirrly-Setup-win-x64.exe`** (рекомендуется для большинства пользователей) — графический установщик `.NET Framework 4.7.2`:
    * проверяет версию Windows, наличие `Visual C++ 2015-2022 x64` (при отсутствии умеет скачать и установить официально с `aka.ms/vs/17/release/vc_redist.x64.exe`) и свободное место;
@@ -260,12 +260,12 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File _dev/scripts/verify-release.ps1 -A
 
 | Проект | Платформа | Назначение |
 | :--- | :--- | :--- |
-| **[Mirrly TG Proxy](https://github.com/joycecurcirt539-dot/Mirrly-TG-Proxy)** | Android 8.0+ | Локальный шлюз MTProto и SOCKS5 для Telegram без системного VPN, плюс WARP MASQUE и AmneziaWG |
-| **[MirrlyGram](https://github.com/joycecurcirt539-dot/MirrlyGram)** | Android 6.0+ | Клиент Telegram на базе v13.2.2 со встроенным ядром `mirrlyengine`, историей правок и Яндекс Картами |
-| **[Zapret Mirrly GUI](https://github.com/joycecurcirt539-dot/zapret-mirrly-gui)** | Windows 10/11 x64 | WinUI 3 интерфейс для `zapret2` (Flowseal v2.0.0) и прокси-движка `Mirrlyengine V6` |
-| **[mirrlyengine](https://github.com/joycecurcirt539-dot/mirrlyengine)** | Android, Win, Linux, macOS, iOS | Кроссплатформенное прокси-ядро на Rust (`Tokio`, `rustls`, `ring`, `h2`) |
-| **[MirrlyBench](https://github.com/joycecurcirt539-dot/MirrlyBench)** | Android + Win CLI | Изолированный стенд замера скорости, задержек `p50/p95/p99` и нагрузки на батарею |
-| **[Портал MirrlyDev](https://joycecurcirt539-dot.github.io/Mirrly-TG-Proxy-Web/)** | Web | Единая витрина всех проектов, релизов и локальная проверка SHA-256 |
+| **[Mirrly TG Proxy](https://github.com/MirrlyDev/Mirrly-TG-Proxy)** | Android 8.0+ | Локальный шлюз MTProto и SOCKS5 для Telegram без системного VPN, плюс WARP MASQUE и AmneziaWG |
+| **[MirrlyGram](https://github.com/MirrlyDev/MirrlyGram)** | Android 6.0+ | Клиент Telegram на базе v13.2.2 со встроенным ядром `mirrlyengine`, историей правок и Яндекс Картами |
+| **[Zapret Mirrly GUI](https://github.com/MirrlyDev/zapret-mirrly-gui)** | Windows 10/11 x64 | WinUI 3 интерфейс для `zapret2` (Flowseal v2.0.0) и прокси-движка `Mirrlyengine V6` |
+| **[mirrlyengine](https://github.com/MirrlyDev/mirrlyengine)** | Android, Win, Linux, macOS, iOS | Кроссплатформенное прокси-ядро на Rust (`Tokio`, `rustls`, `ring`, `h2`) |
+| **[MirrlyBench](https://github.com/MirrlyDev/MirrlyBench)** | Android + Win CLI | Изолированный стенд замера скорости, задержек `p50/p95/p99` и нагрузки на батарею |
+| **[Портал MirrlyDev](https://mirrlydev.github.io/Mirrly-TG-Proxy-Web/)** | Web | Единая витрина всех проектов, релизов и локальная проверка SHA-256 |
 
 ---
 

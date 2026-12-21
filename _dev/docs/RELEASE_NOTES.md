@@ -2,7 +2,7 @@
 
 ## Download
 
-Скачайте `Mirrly-Portable-win-x64.zip` и `SHA256SUMS.txt` со страницы [GitHub Releases](https://github.com/joycecurcirt539-dot/Mirrly/releases).
+Скачайте `Mirrly-Portable-win-x64.zip` и `SHA256SUMS.txt` со страницы [GitHub Releases](https://github.com/MirrlyDev/Mirrly/releases).
 
 ## Install
 
@@ -21,4 +21,4 @@
 ## Credits
 
 - Upstream scrcpy: https://github.com/Genymobile/scrcpy
-- Mirrly: https://github.com/joycecurcirt539-dot/Mirrly
+- Mirrly: https://github.com/MirrlyDev/Mirrly

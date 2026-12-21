@@ -140,14 +140,12 @@ sc_process_execute_p(const char *const argv[], HANDLE *handle, unsigned flags,
     }
 
     BOOL bInheritHandles = handle_count > 0 || inherit_stdout || inherit_stderr;
-    DWORD dwCreationFlags = 0;
+    DWORD dwCreationFlags = CREATE_NO_WINDOW;
     if (handle_count > 0) {
         dwCreationFlags |= EXTENDED_STARTUPINFO_PRESENT;
     }
-    if (!inherit_stdout && !inherit_stderr) {
-        // DETACHED_PROCESS to disable stdin, stdout and stderr
-        dwCreationFlags |= DETACHED_PROCESS;
-    }
+    si.StartupInfo.dwFlags |= STARTF_USESHOWWINDOW;
+    si.StartupInfo.wShowWindow = SW_HIDE;
     BOOL ok = CreateProcessW(NULL, wide, NULL, NULL, bInheritHandles,
                              dwCreationFlags, NULL, NULL, &si.StartupInfo, &pi);
     free(wide);

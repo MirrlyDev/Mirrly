@@ -25,6 +25,11 @@ public sealed class DetachedNativePreviewWindow : Window
     private const uint NativePointerButtonsPrimary = 1;
     private const double DefaultPhoneAspectRatio = 1080d / 2400d;
     private const int ChromeHeightDip = 38;
+    private const int TopTitleBarHeightDip = 32;
+    private const int WideActionsMinWidthDip = 540;
+    private const int BorderlessWideActionsMinWidthDip = 400;
+    private const int FullBadgeMinLeftWidthDip = 250;
+    private const int CompactBadgeMinLeftWidthDip = 145;
 
     private readonly MirrlySessionInfo _session;
     private readonly DetachedPreviewWindowOptions _options;
@@ -32,15 +37,22 @@ public sealed class DetachedNativePreviewWindow : Window
     private readonly SwapChainPanel _surfacePanel;
     private readonly Grid _root;
     private readonly Grid _topChromeBar;
+    private readonly ColumnDefinition _topRightInsetColumn;
     private readonly Border _titleDragStrip;
     private readonly StackPanel _topRightActionsPanel;
     private readonly Border _bottomDockBar;
+    private readonly StackPanel _bottomDockRow;
+    private readonly Border _bottomToolsDivider;
     private readonly Grid _viewportHost;
     private readonly Border _connectingOverlay;
     private readonly TextBlock _statusText;
     private readonly Border _resolutionBadgeBorder;
     private readonly TextBlock _resolutionBadgeText;
     private readonly Ellipse _liveStatusDot;
+    private readonly Button _dockBackButton;
+    private readonly Button _dockHomeButton;
+    private readonly Button _dockRecentsButton;
+    private readonly Border _dockPrimaryDivider;
     private readonly Button _alwaysOnTopButton;
     private readonly FontIcon _alwaysOnTopIcon;
     private readonly Button _stretchToggleButton;
@@ -54,6 +66,9 @@ public sealed class DetachedNativePreviewWindow : Window
     private readonly FontIcon _fullscreenIcon;
     private readonly DispatcherTimer _sessionRefreshTimer;
     private IDisposable? _windowMinSizeGuard;
+    private bool _actionsInBottomDock;
+    private bool _compactBadgeMode;
+    private int _lastAverageLatencyMs;
 
     private DeviceDisplayInfo _displayInfo;
     private IntPtr _surfaceHandle;
@@ -187,8 +202,8 @@ public sealed class DetachedNativePreviewWindow : Window
         {
             Orientation = Orientation.Horizontal,
             VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 3,
-            Margin = new Thickness(4, 0, 140, 0),
+            Spacing = 2,
+            Margin = new Thickness(4, 0, 6, 0),
             Children =
             {
                 _alwaysOnTopButton,
@@ -198,12 +213,36 @@ public sealed class DetachedNativePreviewWindow : Window
             },
         };
 
+        _topRightInsetColumn = new ColumnDefinition { Width = new GridLength(options.Borderless ? 0 : 138) };
         _topChromeBar = BuildTopChromeBar(windowTitle);
 
+        _dockBackButton = BuildDockButton("\uE72B", "Назад", () => _ = SendAndroidNavigationKeyAsync(AndroidKeycodeBack));
+        _dockHomeButton = BuildDockButton("\uE80F", "Домой", () => _ = SendAndroidNavigationKeyAsync(AndroidKeycodeHome));
+        _dockRecentsButton = BuildDockButton("\uE73A", "Недавние приложения", () => _ = SendAndroidNavigationKeyAsync(AndroidKeycodeAppSwitch));
+        _dockPrimaryDivider = BuildDockDivider();
+        _bottomToolsDivider = BuildDockDivider();
+        _bottomToolsDivider.Visibility = Visibility.Collapsed;
         _dockBlankIcon = new FontIcon { Glyph = "\uE7E8", FontSize = 14 };
         _dockBlankButton = BuildDockButton(_dockBlankIcon, "Экран телефона", () => _ = TogglePhoneDisplayAsync());
         _dockScreenshotIcon = new FontIcon { Glyph = "\uE722", FontSize = 14 };
         _dockScreenshotButton = BuildDockButton(_dockScreenshotIcon, "Снимок экрана", () => _ = CaptureScreenshotAsync());
+        _bottomDockRow = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+            Spacing = 6,
+            Children =
+            {
+                _dockBackButton,
+                _dockHomeButton,
+                _dockRecentsButton,
+                _dockPrimaryDivider,
+                _dockBlankButton,
+                _dockScreenshotButton,
+                _bottomToolsDivider,
+            },
+        };
         _bottomDockBar = BuildBottomDockBar();
 
         _viewportHost = new Grid
@@ -226,6 +265,13 @@ public sealed class DetachedNativePreviewWindow : Window
         ConfigureInitialWindow();
         UpdateChromeToggleStyles();
         UpdateTitleBarRightInset();
+        AppWindow.Changed += (_, args) =>
+        {
+            if (!_closed && (args.DidSizeChange || args.DidPresenterChange || args.DidVisibilityChange))
+            {
+                DispatcherQueue.TryEnqueue(UpdateTitleBarRightInset);
+            }
+        };
 
         _sessionRefreshTimer = new DispatcherTimer
         {
@@ -240,45 +286,49 @@ public sealed class DetachedNativePreviewWindow : Window
 
     private Grid BuildTopChromeBar(string windowTitle)
     {
+        var barHeight = _options.Borderless ? ChromeHeightDip : TopTitleBarHeightDip;
         var bar = new Grid
         {
-            Height = ChromeHeightDip,
+            Height = barHeight,
             Background = new SolidColorBrush(Color.FromArgb(255, 14, 18, 25)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(255, 30, 38, 52)),
             BorderThickness = new Thickness(0, 0, 0, 1),
         };
-        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        bar.ColumnDefinitions.Add(_topRightInsetColumn);
 
-        var leftInfo = new StackPanel
+        var leftInfo = new Grid
         {
-            Orientation = Orientation.Horizontal,
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
-            Spacing = 7,
-            Margin = new Thickness(12, 0, 8, 0),
-            Children =
-            {
-                _liveStatusDot,
-                new TextBlock
-                {
-                    Text = windowTitle,
-                    FontSize = 12,
-                    FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
-                    Foreground = new SolidColorBrush(Color.FromArgb(255, 232, 238, 246)),
-                    VerticalAlignment = VerticalAlignment.Center,
-                    MaxWidth = 170,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                },
-                _resolutionBadgeBorder,
-            },
+            Margin = new Thickness(10, 0, 6, 0),
+            ColumnSpacing = 6,
+        };
+        leftInfo.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        leftInfo.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        leftInfo.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var titleText = new TextBlock
+        {
+            Text = windowTitle,
+            FontSize = 12,
+            FontWeight = Microsoft.UI.Text.FontWeights.SemiBold,
+            Foreground = new SolidColorBrush(Color.FromArgb(255, 232, 238, 246)),
+            VerticalAlignment = VerticalAlignment.Center,
+            TextTrimming = TextTrimming.CharacterEllipsis,
         };
 
+        Grid.SetColumn(_liveStatusDot, 0);
+        Grid.SetColumn(titleText, 1);
+        Grid.SetColumn(_resolutionBadgeBorder, 2);
+        leftInfo.Children.Add(_liveStatusDot);
+        leftInfo.Children.Add(titleText);
+        leftInfo.Children.Add(_resolutionBadgeBorder);
+
         Grid.SetColumn(_titleDragStrip, 0);
-        Grid.SetColumnSpan(_titleDragStrip, 2);
         Grid.SetColumn(leftInfo, 0);
-        Grid.SetColumn(_topRightActionsPanel, 2);
+        Grid.SetColumn(_topRightActionsPanel, 1);
 
         bar.Children.Add(_titleDragStrip);
         bar.Children.Add(leftInfo);
@@ -286,40 +336,24 @@ public sealed class DetachedNativePreviewWindow : Window
         return bar;
     }
 
-    private Border BuildBottomDockBar()
-    {
-        var row = new StackPanel
+    private static Border BuildDockDivider() =>
+        new()
         {
-            Orientation = Orientation.Horizontal,
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-            Spacing = 6,
-            Children =
-            {
-                BuildDockButton("\uE72B", "Назад", () => _ = SendAndroidNavigationKeyAsync(AndroidKeycodeBack)),
-                BuildDockButton("\uE80F", "Домой", () => _ = SendAndroidNavigationKeyAsync(AndroidKeycodeHome)),
-                BuildDockButton("\uE73A", "Недавние приложения", () => _ = SendAndroidNavigationKeyAsync(AndroidKeycodeAppSwitch)),
-                new Border
-                {
-                    Width = 1,
-                    Height = 16,
-                    Margin = new Thickness(4, 0, 4, 0),
-                    Background = new SolidColorBrush(Color.FromArgb(255, 36, 46, 62)),
-                },
-                _dockBlankButton,
-                _dockScreenshotButton,
-            },
+            Width = 1,
+            Height = 16,
+            Margin = new Thickness(3, 0, 3, 0),
+            Background = new SolidColorBrush(Color.FromArgb(255, 36, 46, 62)),
         };
 
-        return new Border
+    private Border BuildBottomDockBar() =>
+        new()
         {
             Height = ChromeHeightDip,
             Background = new SolidColorBrush(Color.FromArgb(255, 14, 18, 25)),
             BorderBrush = new SolidColorBrush(Color.FromArgb(255, 30, 38, 52)),
             BorderThickness = new Thickness(0, 1, 0, 0),
-            Child = row,
+            Child = _bottomDockRow,
         };
-    }
 
     private static Button BuildChromeIconButton(string glyph, string tooltip, Action onClick) =>
         BuildChromeIconButton(new FontIcon { Glyph = glyph, FontSize = 12.5 }, tooltip, onClick);
@@ -409,26 +443,136 @@ public sealed class DetachedNativePreviewWindow : Window
 
     private void UpdateTitleBarRightInset()
     {
+        double rightInsetDip;
         try
         {
-            var barWidth = _topChromeBar.ActualWidth;
-            _resolutionBadgeBorder.Visibility = (barWidth <= 0 || barWidth >= 460)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
-
             if (_options.Borderless)
             {
-                _topRightActionsPanel.Margin = new Thickness(4, 0, 8, 0);
-                return;
+                rightInsetDip = 0;
             }
-
-            var scale = _root.XamlRoot?.RasterizationScale is > 0 ? _root.XamlRoot.RasterizationScale : 1.0;
-            var rightInsetDip = Math.Max(136.0, (AppWindow.TitleBar.RightInset / scale) + 8.0);
-            _topRightActionsPanel.Margin = new Thickness(4, 0, rightInsetDip, 0);
+            else
+            {
+                var scale = _root.XamlRoot?.RasterizationScale is > 0 ? _root.XamlRoot.RasterizationScale : 1.0;
+                rightInsetDip = Math.Max(136.0, Math.Ceiling(AppWindow.TitleBar.RightInset / scale));
+            }
         }
         catch
         {
-            _topRightActionsPanel.Margin = new Thickness(4, 0, _options.Borderless ? 8 : 140, 0);
+            rightInsetDip = _options.Borderless ? 0 : 138.0;
+        }
+
+        _topRightInsetColumn.Width = new GridLength(rightInsetDip);
+
+        var barWidth = _topChromeBar.ActualWidth;
+        if (barWidth <= 0)
+        {
+            var scale = _root.XamlRoot?.RasterizationScale is > 0 ? _root.XamlRoot.RasterizationScale : 1.0;
+            barWidth = AppWindow.ClientSize.Width / scale;
+        }
+
+        var wideThreshold = _options.Borderless ? BorderlessWideActionsMinWidthDip : WideActionsMinWidthDip;
+        var moveActionsToDock = barWidth > 0 && barWidth < wideThreshold;
+        SetActionsPlacement(moveActionsToDock, barWidth);
+
+        var actionsWidth = moveActionsToDock ? 0 : EstimateTopActionsWidthDip();
+        var leftAvailable = barWidth - rightInsetDip - actionsWidth;
+        if (leftAvailable >= FullBadgeMinLeftWidthDip)
+        {
+            _compactBadgeMode = false;
+            _resolutionBadgeBorder.Visibility = Visibility.Visible;
+        }
+        else if (leftAvailable >= CompactBadgeMinLeftWidthDip && _lastAverageLatencyMs > 0)
+        {
+            _compactBadgeMode = true;
+            _resolutionBadgeBorder.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            _compactBadgeMode = false;
+            _resolutionBadgeBorder.Visibility = Visibility.Collapsed;
+        }
+
+        _resolutionBadgeText.Text = FormatSessionBadge(_displayInfo, _lastAverageLatencyMs, _compactBadgeMode);
+    }
+
+    private double EstimateTopActionsWidthDip()
+    {
+        var count = _embedBackButton.Visibility == Visibility.Visible ? 4 : 3;
+        return (count * 28.0) + ((count - 1) * 2.0) + 10.0;
+    }
+
+    private void SetActionsPlacement(bool inBottomDock, double barWidth)
+    {
+        if (_actionsInBottomDock != inBottomDock)
+        {
+            _actionsInBottomDock = inBottomDock;
+            Button[] toolButtons =
+            [
+                _alwaysOnTopButton,
+                _stretchToggleButton,
+                _embedBackButton,
+                _fullscreenButton,
+            ];
+
+            if (inBottomDock)
+            {
+                _topRightActionsPanel.Children.Clear();
+                _topRightActionsPanel.Visibility = Visibility.Collapsed;
+                _bottomToolsDivider.Visibility = Visibility.Visible;
+                foreach (var button in toolButtons)
+                {
+                    button.Height = 28;
+                    button.CornerRadius = new CornerRadius(7);
+                    _bottomDockRow.Children.Add(button);
+                }
+            }
+            else
+            {
+                _bottomToolsDivider.Visibility = Visibility.Collapsed;
+                foreach (var button in toolButtons)
+                {
+                    _bottomDockRow.Children.Remove(button);
+                    button.Width = 28;
+                    button.Height = 24;
+                    button.CornerRadius = new CornerRadius(6);
+                    _topRightActionsPanel.Children.Add(button);
+                }
+                _topRightActionsPanel.Visibility = Visibility.Visible;
+            }
+
+            UpdateChromeToggleStyles();
+        }
+
+        if (inBottomDock)
+        {
+            var isUltraNarrow = barWidth > 0 && barWidth < 345;
+            var dockWidth = isUltraNarrow ? 27 : 31;
+            var dividerMargin = isUltraNarrow ? 2 : 3;
+            _bottomDockRow.Spacing = isUltraNarrow ? 2 : 4;
+            _dockPrimaryDivider.Margin = new Thickness(dividerMargin, 0, dividerMargin, 0);
+            _bottomToolsDivider.Margin = new Thickness(dividerMargin, 0, dividerMargin, 0);
+            foreach (var button in new[]
+                     {
+                         _dockBackButton, _dockHomeButton, _dockRecentsButton,
+                         _dockBlankButton, _dockScreenshotButton,
+                         _alwaysOnTopButton, _stretchToggleButton, _embedBackButton, _fullscreenButton,
+                     })
+            {
+                button.Width = dockWidth;
+            }
+        }
+        else
+        {
+            _bottomDockRow.Spacing = 6;
+            _dockPrimaryDivider.Margin = new Thickness(3, 0, 3, 0);
+            foreach (var button in new[]
+                     {
+                         _dockBackButton, _dockHomeButton, _dockRecentsButton,
+                         _dockBlankButton, _dockScreenshotButton,
+                     })
+            {
+                button.Width = 44;
+            }
         }
     }
 
@@ -774,6 +918,7 @@ public sealed class DetachedNativePreviewWindow : Window
             _isFullscreen = false;
             _topChromeBar.Visibility = Visibility.Visible;
             _bottomDockBar.Visibility = Visibility.Visible;
+            UpdateTitleBarRightInset();
             UpdateChromeToggleStyles();
             return;
         }
@@ -936,34 +1081,35 @@ public sealed class DetachedNativePreviewWindow : Window
             return;
         }
 
-        _resolutionBadgeText.Text = FormatSessionBadge(session.DisplayInfo.IsValid ? session.DisplayInfo : _displayInfo, session);
+        var nextDisplay = session.DisplayInfo.IsValid ? session.DisplayInfo : _displayInfo;
+        _displayInfo = nextDisplay;
+        _lastAverageLatencyMs = session.AverageVideoLatencyMs > 0 ? (int)session.AverageVideoLatencyMs : 0;
+        UpdateTitleBarRightInset();
 
         if (!session.DisplayInfo.IsValid)
         {
             return;
         }
 
-        if (_displayInfo.IsValid &&
-            _displayInfo.Width == session.DisplayInfo.Width &&
-            _displayInfo.Height == session.DisplayInfo.Height)
-        {
-            return;
-        }
-
-        _displayInfo = session.DisplayInfo;
-        _resolutionBadgeText.Text = FormatSessionBadge(_displayInfo, session);
-        if (!_stretchToWindow && UpdateViewportLayout())
+        if (_lastSurfaceBounds.HasValue && !_stretchToWindow && UpdateViewportLayout())
         {
             QueueSurfaceUpdate(force: true);
         }
     }
 
-    private static string FormatSessionBadge(DeviceDisplayInfo displayInfo, MirrlySessionInfo? session)
+    private static string FormatSessionBadge(DeviceDisplayInfo displayInfo, int averageLatencyMs, bool compact)
     {
-        var baseLabel = FormatResolution(displayInfo);
-        if (session is { AverageVideoLatencyMs: > 0 })
+        if (compact)
         {
-            return string.Create(CultureInfo.InvariantCulture, $"{baseLabel} · {session.AverageVideoLatencyMs} мс");
+            return averageLatencyMs > 0
+                ? string.Create(CultureInfo.InvariantCulture, $"{averageLatencyMs} мс")
+                : string.Empty;
+        }
+
+        var baseLabel = FormatResolution(displayInfo);
+        if (averageLatencyMs > 0)
+        {
+            return string.Create(CultureInfo.InvariantCulture, $"{baseLabel} · {averageLatencyMs} мс");
         }
 
         return baseLabel;

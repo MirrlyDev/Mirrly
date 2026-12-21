@@ -1,12 +1,35 @@
 # Changelog
 
+## Mirrly v5.2.2 (2026-12-21)
+
+Адаптивный заголовок отдельного окна предпросмотра, тихий запуск дочерних процессов Windows, мост логов SDL3 и миграция на `MirrlyDev`.
+
+### Нативный движок (`Mirrly.Native` и `scrcpy`)
+
+- В `scrcpy_headless_engine.c` добавлен потокобезопасный мост логов SDL3 (`SRWLOCK`), перенаправляющий предупреждения и ошибки в коллбэк приложения.
+- Задано `params.min_size_alignment = 1` и исправлена гонка состояния в `server_on_disconnected` при раннем обрыве подключения до готовности сервера.
+- В `third_party/scrcpy/app/src/sys/win/process.c` флаг `DETACHED_PROCESS` заменён на `CREATE_NO_WINDOW` с `STARTF_USESHOWWINDOW` / `SW_HIDE`, чтобы исключить появление консольных окон дочерних процессов на Windows.
+
+### Интерфейс и поддержка
+
+- В `DetachedNativePreviewWindow` добавлен адаптивный перенос кнопок действий в нижнюю док-панель при узком окне, компактный режим бейджа задержки и пересчёт правого отступа заголовка (`RightInset`) при изменении размера, видимости или presenter.
+- В `SupportPage` добавлены встроенные иконки проектов экосистемы (`Assets/apps/*.png`) и вкладка USDT (TON, TRC20, ERC20) со стилизованными QR-кодами (`MirrlyQrCodeRenderer`) и копированием адреса.
+- Ссылки `AppUpdateService`, `InstallEngine` (`URLInfoAbout`), `verify-release.ps1`, `README.md`, `CONTRIBUTING.md`, `.github/SECURITY.md` и `docs/index.html` переведены на организацию `MirrlyDev/Mirrly`.
+
+### Тестирование и сборка
+
+- В `MirrlyQrCodeRendererTests` добавлены проверки генерации QR-кодов для `CryptoTon`, `CryptoTron` и `CryptoEth`.
+- Обновлены версии `Mirrly` и `Mirrly.Setup` до `5.2.2`.
+
+---
+
 ## Mirrly v5.2.1 (2026-12-18)
 
 Встроенный центр обновлений, замена иконки сворачивания в трей и усиленное ограничение минимального размера окна WinUI 3.
 
 ### Встроенный центр обновлений
 
-- Добавлены `AppUpdateService` и `MirrlyUpdateConfig` с проверкой релизов GitHub (`joycecurcirt539-dot/Mirrly`), сравнением semver/prerelease, строгой валидацией `https://github.com` и 7-дневным пропуском версии (`updates.auto_check`, `updates.skipped_version`, `updates.skipped_version_utc` в `mirrly-settings.ini`).
+- Добавлены `AppUpdateService` и `MirrlyUpdateConfig` с проверкой релизов GitHub (`MirrlyDev/Mirrly`), сравнением semver/prerelease, строгой валидацией `https://github.com` и 7-дневным пропуском версии (`updates.auto_check`, `updates.skipped_version`, `updates.skipped_version_utc` в `mirrly-settings.ini`).
 - В нижнюю часть бокового меню `MainWindow` добавлен индикатор версии с открытием модального оверлея `UpdateNotificationOverlay` (рендер Markdown и блоков кода ` ``` `, бейджи статуса, закрытие по `Escape` или клику по фону, учёт системных настроек анимации).
 - В `Настройки -> Обновления` добавлены карточка статуса, кнопки «Что нового» / «Проверить» и переключатель автопроверки при запуске; в `TrayPopupWindow` добавлены баннер и пункт контекстного меню при доступном обновлении.
 

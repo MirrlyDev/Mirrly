@@ -13,6 +13,9 @@ public sealed class MirrlyQrCodeRendererTests
     [InlineData("https://pay.cloudtips.ru/p/e8c24aee", MirrlyQrStyleKind.CloudTips)]
     [InlineData("https://tips.yandex.ru/guest/payment/3754149", MirrlyQrStyleKind.YandexTips)]
     [InlineData("https://dalink.to/cartneyzix", MirrlyQrStyleKind.DaLink)]
+    [InlineData("UQB7l819Ov3h35PGVn2O35xiDZhMSenXbTVyDFYmA22OOOiN", MirrlyQrStyleKind.CryptoTon)]
+    [InlineData("TJM5rwzE3YDn6txr9mA85BkVpoaQ1gNHdX", MirrlyQrStyleKind.CryptoTron)]
+    [InlineData("0x8b84c9364e9098EB001815ad6ccDcf0Ac336c2D6", MirrlyQrStyleKind.CryptoEth)]
     public void RenderStylizedQr_ProducesValidPngAndPreservesQuietZone(string payload, MirrlyQrStyleKind style)
     {
         const int targetSize = 360;
